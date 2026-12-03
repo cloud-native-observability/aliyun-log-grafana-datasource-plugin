@@ -76,7 +76,10 @@ func (ds *SlsDatasource) QueryData(ctx context.Context, req *backend.QueryDataRe
 		return
 	}
 
-	provider := sls.NewStaticCredentialsProvider(config.AccessKeyId, config.AccessKeySecret, "")
+	provider, err := credentialsProviderFor(config)
+	if err != nil {
+		return nil, err
+	}
 	client := sls.CreateNormalInterfaceV2(config.Endpoint, provider)
 	client.SetUserAgent("grafana-go")
 
@@ -137,7 +140,13 @@ func (ds *SlsDatasource) CheckHealth(_ context.Context, req *backend.CheckHealth
 		return nil, err
 	}
 
-	provider := sls.NewStaticCredentialsProvider(config.AccessKeyId, config.AccessKeySecret, "")
+	provider, err := credentialsProviderFor(config)
+	if err != nil {
+		return &backend.CheckHealthResult{
+			Status:  backend.HealthStatusError,
+			Message: err.Error(),
+		}, nil
+	}
 	client := sls.CreateNormalInterfaceV2(config.Endpoint, provider)
 	client.SetUserAgent("grafana-go")
 

@@ -22,6 +22,13 @@ type LogSource struct {
 	AccessKeySecret string
 	Headers         []Header `json:"headers"`
 	International   bool     `json:"international"`
+
+	AuthType            string `json:"authType"`
+	RamRoleName         string `json:"ramRoleName"`
+	StsDurationSeconds  int    `json:"stsDurationSeconds"`
+	RrsaRoleArn         string `json:"rrsaRoleArn"`
+	RrsaOidcProviderArn string `json:"rrsaOidcProviderArn"`
+	RrsaTokenFilePath   string `json:"rrsaTokenFilePath"`
 }
 
 type QueryInfo struct {

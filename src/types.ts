@@ -36,6 +36,8 @@ export const defaultEidtorQuery: Partial<SLSQuery> = {
   powerSql: false
 };
 
+export type SLSAuthType = 'ak' | 'ecs_ram_role' | 'rrsa';
+
 /**
  * These are options configured for each DataSource instance
  */
@@ -47,6 +49,12 @@ export interface SLSDataSourceOptions extends DataSourceJsonData {
   region?: string;
   international?: boolean;
   headers?: HeaderWithValue[]
+  authType?: SLSAuthType;
+  ramRoleName?: string;
+  stsDurationSeconds?: number;
+  rrsaRoleArn?: string;
+  rrsaOidcProviderArn?: string;
+  rrsaTokenFilePath?: string;
 }
 
 /**

@@ -50,7 +50,12 @@ func (ds *SlsDatasource) getLogstoreList(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	provider := sls.NewStaticCredentialsProvider(config.AccessKeyId, config.AccessKeySecret, "")
+	provider, err := credentialsProviderFor(config)
+	if err != nil {
+		response["message"] = err.Error()
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
 	client := sls.CreateNormalInterfaceV2(config.Endpoint, provider)
 	client.SetUserAgent("grafana-go")
 
@@ -157,29 +162,28 @@ func (ds *SlsDatasource) gotoSLS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	normalJump := false
+	// STS 免登跳转依赖长期 AK；无 AK 认证模式退化为普通控制台跳转。
+	normalJump := effectiveAuthType(config.AuthType) != AuthTypeAK || ak == "" || sk == ""
 
-	if len(arn) == 0 {
-		normalJump = true
-	} else {
-		if !regex.MatchString(arn) {
+	if !normalJump {
+		if len(arn) == 0 {
+			normalJump = true
+		} else if !regex.MatchString(arn) {
 			response["err"] = "regexCheckError"
 			response["message"] = "roleArn 不符合格式，请检查。"
 			normalJump = true
+		} else {
+			roleName := strings.Split(arn, "/")[1]
+			_, err2 := roleCheck(ak, sk, roleName)
+			if err2 != nil {
+				response["err"] = "roleCheckError"
+				response["message"] = err2.Error()
+				// http.Error(w, err2.Error(), http.StatusBadRequest)
+				// return
+				normalJump = true
+			}
+			// response["policy"] = p
 		}
-	}
-
-	if !normalJump {
-		roleName := strings.Split(arn, "/")[1]
-		_, err2 := roleCheck(ak, sk, roleName)
-		if err2 != nil {
-			response["err"] = "roleCheckError"
-			response["message"] = err2.Error()
-			// http.Error(w, err2.Error(), http.StatusBadRequest)
-			// return
-			normalJump = true
-		}
-		// response["policy"] = p
 	}
 
 	baseDomain := "aliyun"

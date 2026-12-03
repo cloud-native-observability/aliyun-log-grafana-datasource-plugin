@@ -1,5 +1,12 @@
 # Changelog
 
+# Unreleased — xuanji (2026-12-03)
+
+- 新增无 AK 认证方式：数据源支持 `ak`（默认）/`ecs_ram_role`（ECS 实例元数据 100.100.100.200）/`rrsa`（ACK OIDC AssumeRoleWithOIDC）；后端按实例角色/RRSA 优先、标准外部凭证链兜底解析 STS 凭证，查询与日志库列表均生效。
+- 数据源配置页新增认证模式选择及 RAM 角色名、RRSA Role ARN/OIDC Provider ARN/Token 文件、STS 时长字段，提供中英文文案。
+- 无 AK 模式下 gotoSLS 的 STS 免登跳转退化为普通控制台跳转（免登跳转仍依赖 AK）。
+- 详见 [docs/auth-without-ak.md](docs/auth-without-ak.md)。
+
 # 2.39.2 (2026-09-09)
 
 - 新增 GitHub Actions 手动打包流程，按已有 tag 校验并打包已提交的 dist，提供安装 ZIP 和 SHA256 校验文件。

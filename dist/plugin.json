@@ -38,7 +38,7 @@
     ],
     "screenshots": [],
     "version": "2.39.2",
-    "updated": "2026-09-09"
+    "updated": "2026-12-03"
   },
   "dependencies": {
     "grafanaDependency": ">=7.0.0",

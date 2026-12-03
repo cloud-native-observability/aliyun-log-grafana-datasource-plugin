@@ -55,6 +55,19 @@ gh workflow run package-plugin.yml \
 <a name="YLNV4"></a>
 ## 3.3 时序库配置（原生方式，使用Prometheus插件）
 SLS的时序库支持原生Prometheus查询，因此可以直接使用原生Prometheus插件进行数据源接入。请参考如下[官方文档](https://help.aliyun.com/document_detail/173903.html)配置数据源。日志服务MetricStore的URL，格式为**https://{project}.{sls-endpoint}/prometheus/{project}/{metricstore}**。其中_{sls-endpoint}_为Project所在地域的Endpoint，详情请参见[服务入口](https://help.aliyun.com/document_detail/29008.htm#reference-wgx-pwq-zdb)，_{project}_和_{metricstore}_为您已创建的日志服务的Project和Metricstore，请根据实际值替换。例如：**https://sls-prometheus-test.cn-hangzhou.log.aliyuncs.com/prometheus/sls-prometheus-test/prometheus**<br />**从最佳实践角度：时序库可以同时添加Prometheus数据源与SLS数据源，查询时可根据个人习惯任意使用不同的语句查询方式，在Variable中推荐使用SLS数据源（支持与SLS仪表盘互相转化）**
+<a name="authWithoutAK"></a>
+## 3.4 无 AK 认证（xuanji 定制）
+本分支在数据源配置的「认证方式」中新增两种无 AK 模式，默认仍为 AK，存量数据源行为不变：
+
+| 认证方式 | 取值 | 说明 |
+|---|---|---|
+| AK | `ak`（默认） | 沿用 AccessKeyID/AccessKeySecret，与 v2.39 行为一致 |
+| ECS RAM 角色 | `ecs_ram_role` | 后端从 ECS 实例元数据 `100.100.100.200` 获取实例 RAM 角色的 STS 凭证；可填 RAM 角色名，留空时自动发现 |
+| RRSA | `rrsa` | 后端使用 ACK RRSA OIDC 令牌调用 `AssumeRoleWithOIDC` 换取 STS 凭证；字段留空时读取 ACK 注入的 `ALIBABA_CLOUD_ROLE_ARN` / `ALIBABA_CLOUD_OIDC_PROVIDER_ARN` / `ALIBABA_CLOUD_OIDC_TOKEN_FILE` |
+
+- 实例角色/RRSA 不可用时，凭证链会回退到标准外部凭证链（`ALIBABA_CLOUD_ACCESS_KEY_ID` 等环境变量、`~/.alibabacloud/credentials`、ECS 元数据），便于本地与 CI 调试。
+- 无 AK 模式下「STS 免登跳转」（`RoleArn` 字段）不可用，跳转按钮会退化为普通 SLS 控制台地址；免登跳转仍依赖 AK 模式。
+- 权限配置、字段说明、手工验证与排障步骤见 [docs/auth-without-ak.md](docs/auth-without-ak.md)。
 <a name="pw5VJ"></a>
 # 4. 使用
 <a name="x57r9"></a>

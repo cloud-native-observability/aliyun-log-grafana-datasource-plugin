@@ -54,6 +54,19 @@ the time series library can also be configured as an SLS plug-in. With this acce
 <a name="YLNV4"></a>
 ## 3.3 Time series Library configuration (native mode, using Prometheus plug-in) 
 the SLS time series Library supports native Prometheus query, so you can directly use the native Prometheus plug-in to access the data source. Please refer to the following [official documentation ](https://help.aliyun.com/document_detail/173903.html)configure the data source. The URL of the log service MetricStore in the format **https://{project}. {sls-endpoint}/prometheus/{project}/{metricstore} **. Where _{sls-endpoint} _the Project of the region where the Endpoint is located. For more information, see [service entry ](https://help.aliyun.com/document_detail/29008.htm#reference-wgx-pwq-zdb), _{project} _and _{metricstore} _replace the Project and Metricstore of the created Log service with the actual value. For example: **https://sls-prometheus-test.cn-hangzhou.log.aliyuncs.com/prometheus/sls-prometheus-test/prometheus**<br />**From the perspective of best practices, you can add Prometheus data sources and SLS data sources to the time series database at the same time. You can use different statement query methods according to your personal habits. We recommend that you use SLS data sources in Variable (you can convert them to SLS dashboards)**
+<a name="authWithoutAK"></a>
+## 3.4 Authentication without AK (xuanji customization)
+This branch adds two AK-less authentication modes to the data source settings. `ak` remains the default, so existing data sources are unaffected:
+
+| Auth mode | Value | Description |
+|---|---|---|
+| AK | `ak` (default) | Uses AccessKeyID/AccessKeySecret exactly as v2.39 did |
+| ECS RAM Role | `ecs_ram_role` | The backend reads STS credentials of the instance RAM role from the ECS metadata service (`100.100.100.200`). The role name is optional and auto-discovered when empty |
+| RRSA | `rrsa` | The backend exchanges the ACK RRSA OIDC token for STS credentials via `AssumeRoleWithOIDC`. Empty fields fall back to the ACK-injected `ALIBABA_CLOUD_ROLE_ARN` / `ALIBABA_CLOUD_OIDC_PROVIDER_ARN` / `ALIBABA_CLOUD_OIDC_TOKEN_FILE` |
+
+- When the instance role/RRSA provider is unavailable, the credential chain falls back to the standard external chain (`ALIBABA_CLOUD_ACCESS_KEY_ID` environment variables, `~/.alibabacloud/credentials`, ECS metadata) for local and CI debugging.
+- STS console redirection (`RoleArn`) requires a long-term AK; in AK-less modes the jump button falls back to the regular SLS console URL.
+- See [docs/auth-without-ak.md](docs/auth-without-ak.md) for permissions, field reference, verification and troubleshooting.
 <a name="pw5VJ"></a>
 # 4. Use 
 <a name="x57r9"></a>
